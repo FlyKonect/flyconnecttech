@@ -40,7 +40,7 @@ Loaded when working in `frontend/`. The root `CLAUDE.md` has the product, the sh
 - `frontend/src/components/shell/error-panel.tsx`: "Something went wrong" with Try again, used by `app/error.tsx`, `app/global-error.tsx` and the `error.tsx` of `portal/(app)` and `team/(app)`; `app/not-found.tsx` is the website's 404 with the header and footer
 - `frontend/src/lib/site-content.ts`: what the public website shows from Website content (types, checks, fallback); `site-content-cache.ts` has `getSiteContent()`, the cached copy the pages read
 - `frontend/src/lib/contact.ts`: the public email (info@flyconnecttech.co.uk)
-- `frontend/src/components/site/live-project-link.tsx`: every "View live project" link (the saved address); `testimonial-card.tsx`: one Home testimonial
+- `frontend/src/components/site/live-project-link.tsx`: every "View live project" link (the saved address); `testimonial-card.tsx`: one Home testimonial; `partners.tsx`: Home's moving partner strip and About Us's partner cards (logos from the backend)
 - `frontend/src/components/site/pages/legal.tsx`: the Privacy, Terms and Cookies pages (`/privacy`, `/terms`, `/cookies`) and Legal Entity and Ownership (`/legal-entity-and-ownership`, linked from the footer)
 - `frontend/src/components/shell/`: shared by both areas: the frame, the notifications list, the page loading placeholder
 - `frontend/src/components/shell/app-shell.tsx`: the sidebar-and-header frame shared by the portal and the team panel

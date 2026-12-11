@@ -619,6 +619,15 @@ test("team: customers, users and website leads, with their dialogs", async ({
   await page.keyboard.press("Escape");
   await expect(addTestimonial).toBeHidden();
 
+  // The Add partner dialog, with its errors showing.
+  await page.getByRole("button", { name: "Add partner" }).click();
+  const addPartner = page.getByRole("dialog", { name: "Add partner" });
+  await addPartner.getByRole("button", { name: "Add partner" }).click();
+  await expect(addPartner.getByText("Add the partner's logo")).toBeVisible();
+  await expectAccessible(page, "Add partner dialog with errors");
+  await page.keyboard.press("Escape");
+  await expect(addPartner).toBeHidden();
+
   // Add customer with its errors showing.
   await page.goto("/team/customers/new");
   await page

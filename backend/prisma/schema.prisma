@@ -257,6 +257,7 @@ model User {
   settingsUpdated  Setting[]
   auditLogs        AuditLog[]
   testimonials     Testimonial[]
+  partnersAdded    Partner[]
   projectsLed      Project[]             @relation("ProjectLead")
   projectsDeleted  Project[]             @relation("ProjectDeletedBy")
   projectUpdates   ProjectUpdate[]
@@ -980,6 +981,34 @@ model Testimonial {
   @@index([showOnHome, createdAt])
   @@index([showOnCaseStudy, createdAt])
   @@map("testimonials")
+}
+
+/// A partner company on the website: Home's moving logo strip and the cards
+/// on About Us, added by super admins and admins on the Website content
+/// screen. The logo is a small public image kept in the row, so a migration
+/// can add partners with their logos (the first two came that way).
+model Partner {
+  id          String   @id @default(uuid()) @db.Char(36)
+  name        String   @db.VarChar(120)
+  websiteUrl  String   @db.VarChar(500)
+  /// A short line on About Us, for example "When precision matters". Optional.
+  tagline     String?  @db.VarChar(80)
+  /// What they do, in a sentence or two, on About Us. Optional.
+  description String?  @db.VarChar(300)
+  /// PNG, JPEG or WebP, at most 1 MB (website-rules.ts).
+  logo        Bytes    @db.MediumBlob
+  logoType    String   @db.VarChar(40)
+  /// On the website. Hidden ones stay on the screen, to show again later.
+  shown       Boolean  @default(true)
+  /// The website's order, smallest first.
+  position    Int      @default(0)
+  createdById String?  @db.Char(36)
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([shown, position])
+  @@map("partners")
 }
 
 /// Who changed accounts, roles, customers and settings, and when.

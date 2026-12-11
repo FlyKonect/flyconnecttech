@@ -10,6 +10,7 @@ import Link from "next/link";
 
 import { DemoButton } from "@/components/site/demo/demo-button";
 import { LiveProjectLink } from "@/components/site/live-project-link";
+import { PartnersStrip } from "@/components/site/partners";
 import { TestimonialCard } from "@/components/site/testimonial-card";
 import { QuoteForm } from "@/components/site/forms/quote-form";
 import { techStack } from "@/components/site/tech-stack";
@@ -24,6 +25,7 @@ export function HomePage() {
       <TechStackSection />
       <WhatWeDoSection />
       <ACompleteTravelBookingSection />
+      <PartnersStrip />
       <WhatOurClientsSaySection />
       <TechStack2Section />
     </div>

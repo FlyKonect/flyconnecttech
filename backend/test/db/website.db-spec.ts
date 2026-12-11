@@ -12,8 +12,8 @@ import type { Role } from '../../src/generated/prisma/client.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { secretFromUri, totp } from '../totp.js';
 
-// Website content on a real database: the testimonials and the
-// live-project link that super admins and admins manage, and what the
+// Website content on a real database: the testimonials, the partners and
+// the live-project link that super admins and admins manage, and what the
 // public website gets from GET /website.
 
 const DOMAIN = '@website.test';
@@ -85,7 +85,50 @@ const as = (who: Person) => ({
   get: (path: string) => http().get(path).set('Cookie', who.cookie),
   post: (path: string, body: object = {}) =>
     http().post(path).set('Cookie', who.cookie).send(body),
+  /** A multipart form, as the Add partner and Edit partner dialogs send it. */
+  form: (
+    path: string,
+    fields: Record<string, string>,
+    logo?: { bytes: Buffer; name: string; type: string },
+  ) => {
+    const call = http().post(path).set('Cookie', who.cookie);
+    for (const [key, value] of Object.entries(fields)) call.field(key, value);
+    if (logo) {
+      call.attach('logo', logo.bytes, {
+        filename: logo.name,
+        contentType: logo.type,
+      });
+    }
+    return call;
+  },
 });
+
+const PNG = Buffer.concat([
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.alloc(200, 7),
+]);
+const OTHER_PNG = Buffer.concat([PNG, Buffer.alloc(50, 9)]);
+const pngLogo = (bytes = PNG) => ({
+  bytes,
+  name: 'logo.png',
+  type: 'image/png',
+});
+
+const partner = (name: string, extra: Record<string, string> = {}) => ({
+  name,
+  websiteUrl: 'https://climateconsult.ca',
+  tagline: 'A Canadian consulting firm',
+  description: 'Supporting technical and government projects.',
+  shown: 'true',
+  ...extra,
+});
+
+type SitePartner = {
+  id: string;
+  name: string;
+  tagline: string | null;
+  logoUrl: string;
+};
 
 const testimonial = (quote: string, extra: object = {}) => ({
   quote,
@@ -120,8 +163,10 @@ beforeAll(async () => {
   prisma = app.get(PrismaService);
   invitations = app.get(InvitationsService);
 
-  // The public answer counts every testimonial: start from none.
+  // The public answer counts every testimonial and partner: start from none
+  // (the migration added two partners).
   await prisma.testimonial.deleteMany({});
+  await prisma.partner.deleteMany({});
   await prisma.setting.deleteMany({ where: { key: 'website' } });
 
   superAdmin = await person('SUPER_ADMIN', 'Hamza Siddiqui');
@@ -134,6 +179,7 @@ beforeAll(async () => {
 afterAll(async () => {
   // Back to the defaults for the other test files.
   await prisma?.testimonial.deleteMany({});
+  await prisma?.partner.deleteMany({});
   await prisma?.setting.deleteMany({ where: { key: 'website' } });
   await app?.close();
 });
@@ -308,5 +354,183 @@ describe('the live-project link', () => {
         to: { liveProjectUrl: 'https://flyconnect.co.uk' },
       },
     });
+  });
+});
+
+describe('partners', () => {
+  const names = (list: SitePartner[]) => list.map((p) => p.name);
+  const website = async () =>
+    (await http().get('/website').expect(200)).body.partners as SitePartner[];
+
+  it('only super admins and admins may change them', async () => {
+    for (const who of [manager, developer, customer]) {
+      await as(who)
+        .form('/team/website/partners', partner('Not allowed'), pngLogo())
+        .expect(403);
+    }
+    await http()
+      .post('/team/website/partners')
+      .field('name', 'Nobody')
+      .expect(401);
+    expect(await prisma.partner.count()).toBe(0);
+  });
+
+  it('adds them in order; the website gets the shown ones and their logos', async () => {
+    const first = await as(admin)
+      .form('/team/website/partners', partner('Buraq'), pngLogo())
+      .expect(201);
+    await as(superAdmin)
+      .form(
+        '/team/website/partners',
+        partner('Climate Consult', { tagline: '' }),
+        pngLogo(),
+      )
+      .expect(201);
+    await as(admin)
+      .form(
+        '/team/website/partners',
+        partner('Hidden one', { shown: 'false' }),
+        pngLogo(),
+      )
+      .expect(201);
+
+    const shown = await website();
+    expect(names(shown)).toEqual(['Buraq', 'Climate Consult']);
+    expect(shown[0]).toEqual({
+      id: first.body.id,
+      name: 'Buraq',
+      websiteUrl: 'https://climateconsult.ca',
+      tagline: 'A Canadian consulting firm',
+      description: 'Supporting technical and government projects.',
+      logoUrl: expect.stringMatching(
+        new RegExp(`^/website/partners/${first.body.id}/logo\\?v=\\d+$`),
+      ),
+    });
+    expect(shown[1].tagline).toBeNull();
+
+    // The logo: no sign-in, our type, kept by browsers.
+    const logo = await http().get(shown[0].logoUrl).expect(200);
+    expect(logo.headers['content-type']).toBe('image/png');
+    expect(logo.headers['cache-control']).toContain('max-age=31536000');
+    expect(Buffer.compare(logo.body as Buffer, PNG)).toBe(0);
+
+    // The team sees all three, hidden too, with who added them.
+    const team = await as(superAdmin).get('/team/website').expect(200);
+    expect(
+      team.body.partners.map((p: { name: string; shown: boolean }) => [
+        p.name,
+        p.shown,
+      ]),
+    ).toEqual([
+      ['Buraq', true],
+      ['Climate Consult', true],
+      ['Hidden one', false],
+    ]);
+    expect(team.body.partners[0].addedBy).toBe('Emma Clarke');
+  });
+
+  it('moves one up or down; at either end nothing changes', async () => {
+    const team = await as(admin).get('/team/website').expect(200);
+    const [buraq, climate] = team.body.partners as SitePartner[];
+
+    await as(admin)
+      .post(`/team/website/partners/${climate.id}/move`, { direction: 'up' })
+      .expect(200);
+    expect(names(await website())).toEqual(['Climate Consult', 'Buraq']);
+
+    await as(admin)
+      .post(`/team/website/partners/${climate.id}/move`, { direction: 'up' })
+      .expect(200);
+    expect(names(await website())).toEqual(['Climate Consult', 'Buraq']);
+
+    await as(admin)
+      .post(`/team/website/partners/${climate.id}/move`, {
+        direction: 'down',
+      })
+      .expect(200);
+    expect(names(await website())).toEqual(['Buraq', 'Climate Consult']);
+    expect(buraq.name).toBe('Buraq');
+  });
+
+  it('edits, keeps or replaces the logo, hides, and removes, each audited', async () => {
+    const { body } = await as(admin)
+      .form('/team/website/partners', partner('Edit me'), pngLogo())
+      .expect(201);
+    const id = body.id as string;
+
+    // New words, no new logo: the old logo stays.
+    await as(admin)
+      .form(`/team/website/partners/${id}`, partner('Edited', { tagline: '' }))
+      .expect(200);
+    let saved = await prisma.partner.findUniqueOrThrow({ where: { id } });
+    expect(saved).toMatchObject({ name: 'Edited', tagline: null, shown: true });
+    expect(Buffer.compare(Buffer.from(saved.logo), PNG)).toBe(0);
+
+    // A new logo, and hidden from the website.
+    await as(superAdmin)
+      .form(
+        `/team/website/partners/${id}`,
+        partner('Edited', { shown: 'false' }),
+        pngLogo(OTHER_PNG),
+      )
+      .expect(200);
+    saved = await prisma.partner.findUniqueOrThrow({ where: { id } });
+    expect(Buffer.compare(Buffer.from(saved.logo), OTHER_PNG)).toBe(0);
+    expect(names(await website())).not.toContain('Edited');
+
+    await as(admin).post(`/team/website/partners/${id}/remove`).expect(200);
+    expect(await prisma.partner.findUnique({ where: { id } })).toBeNull();
+    await http().get(`/website/partners/${id}/logo`).expect(404);
+    await as(admin).post(`/team/website/partners/${id}/remove`).expect(404);
+
+    const audit = await prisma.auditLog.findMany({
+      where: { entityType: 'partner', entityId: id },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(audit.map((entry) => [entry.action, entry.actorId])).toEqual([
+      ['partner.added', admin.id],
+      ['partner.changed', admin.id],
+      ['partner.changed', superAdmin.id],
+      ['partner.removed', admin.id],
+    ]);
+  });
+
+  it('needs a name, a full address and an image logo', async () => {
+    const before = await prisma.partner.count();
+    const fields = await as(admin)
+      .form(
+        '/team/website/partners',
+        partner(' ', { websiteUrl: 'buraq.com' }),
+        pngLogo(),
+      )
+      .expect(400);
+    expect(JSON.stringify(fields.body)).toContain("Enter the partner's name");
+    expect(JSON.stringify(fields.body)).toContain(
+      'Enter a full web address starting with https://',
+    );
+
+    const noLogo = await as(admin)
+      .form('/team/website/partners', partner('No logo'))
+      .expect(400);
+    expect(noLogo.body.message).toBe("Add the partner's logo");
+
+    const svg = await as(admin)
+      .form('/team/website/partners', partner('Drawing'), {
+        bytes: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
+        name: 'logo.svg',
+        type: 'image/svg+xml',
+      })
+      .expect(400);
+    expect(svg.body.message).toBe('The logo must be a PNG, JPG or WebP image');
+
+    const fake = await as(admin)
+      .form('/team/website/partners', partner('Pretend'), {
+        bytes: Buffer.from('MZ not a picture'),
+        name: 'logo.png',
+        type: 'image/png',
+      })
+      .expect(400);
+    expect(fake.body.message).toBe('The logo must be a PNG, JPG or WebP image');
+    expect(await prisma.partner.count()).toBe(before);
   });
 });

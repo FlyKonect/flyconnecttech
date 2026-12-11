@@ -9,6 +9,7 @@ import Link from "next/link";
 
 import { DemoButton } from "@/components/site/demo/demo-button";
 import { LiveProjectLink } from "@/components/site/live-project-link";
+import { PartnersCards } from "@/components/site/partners";
 import { techStack } from "@/components/site/tech-stack";
 import { routes } from "@/lib/routes";
 
@@ -19,6 +20,7 @@ export function AboutPage() {
       <WeStartedWithTravelSection />
       <WhatWorkingWithUsSection />
       <HowWeWorkFromSection />
+      <PartnersCards />
       <TechStackSection />
       <ACompleteTravelBookingSection />
     </div>

@@ -40,7 +40,7 @@ Each project belongs to exactly one customer.
 | Convert a lead to a customer | Yes | Yes | No | No |
 | Reports and analytics | Yes | Yes | Yes | No |
 | Settings | Yes | No | No | No |
-| Website content (testimonials, live-project link) | Yes | Yes | No | No |
+| Website content (testimonials, partners, live-project link) | Yes | Yes | No | No |
 
 Customers see only their own projects, requests, notifications and profile. Internal notes are never shown or sent to customers.
 
@@ -99,8 +99,8 @@ Notes:
 - **API Integrations:** no FAQs and no closing "Let's connect your…" band (both removed at the client's request); the page ends with the FlyConnect project card.
 - **Travel Technology:** no FAQs and no closing "Ready to sell flights…" band (both removed at the client's request); the page ends with the FlyConnect project card.
 - **Products & Solutions:** no "Every product and service, in one place." section, no FAQs and no closing "Not sure which option…" band (removed at the client's request); the page ends with the FlyConnect project card.
-- **Home:** kept short at the client's request (December 2026), with no section that repeats another page. In order: the hero, the "Trusted technology" strip, "What we do" (four cards: Travel technology marked "Our specialty", Websites & custom software, UI/UX design, API integrations, each linking to its page, plus "See all services"), the FlyConnect featured project, "What our clients say" (only when there are testimonials), and "Ready to build something great?" with the short quote form. Removed: the four long service showcases (booking platforms, websites and software, UI/UX, integrations), which the service pages show, and "Why choose us", which About Us shows. Also not on Home: "Products & solutions · Everything you need to launch, run and grow online.", "Our development process" and FAQs.
-- **About Us:** no team section and no closing "Let's talk about your project." band (both removed at the client's request); the page ends with the FlyConnect project card.
+- **Home:** kept short at the client's request (December 2026), with no section that repeats another page. In order: the hero, the "Trusted technology" strip, "What we do" (four cards: Travel technology marked "Our specialty", Websites & custom software, UI/UX design, API integrations, each linking to its page, plus "See all services"), the FlyConnect featured project, "Our partners" (a slim strip of partner logos moving slowly left, grey until pointed at, paused on hover or focus; only when there are partners), "What our clients say" (only when there are testimonials), and "Ready to build something great?" with the short quote form. Removed: the four long service showcases (booking platforms, websites and software, UI/UX, integrations), which the service pages show, and "Why choose us", which About Us shows. Also not on Home: "Products & solutions · Everything you need to launch, run and grow online.", "Our development process" and FAQs.
+- **About Us:** no team section and no closing "Let's talk about your project." band (both removed at the client's request); the page ends with the FlyConnect project card. After "How we work", "Our partners · The companies we work alongside." shows a card per partner (logo, short line, what they do, Visit website), with a gold light running round each border; only when there are partners.
 - **Support:**
   - Hero buttons: "Sign in to the client portal" and "Open my invitation".
   - In the prototype, "Open my invitation" shows the invitation email. In the real app it can't open an invitation without the emailed link, so it goes to `/portal/invitation`. That is a short page in the design system: "Open the invitation email we sent you and click **Verify email and set password**. Can't find it? Check your spam folder, or send us a message and we'll send a new one." It links to Contact and to sign in. Confirm the wording with the client.
@@ -448,7 +448,8 @@ Each tile opens its list, filtered.
 Not in the design; built from the Settings and Users screens' parts. Address `/team/website-content`.
 - **Live project link:** where the website's "View live project" buttons go (10 places) and the address shown on Case Studies. Default `https://dev.flyconnect.co.uk`. Only full web addresses (`https://…`).
 - **Testimonials:** Add testimonial (Quote up to 400 characters, Client name, Role and Company optional, "Show on" Home and/or Case Studies), Edit and Remove (asks first) from each row's "⋯" menu. The note: "Only add quotes with the client's permission."
-- **The website:** Home's "What our clients say" shows the 3 newest marked for Home; Case Studies shows the newest marked for Case Studies. Each section is hidden while it has none. A change shows on the website straight away.
+- **Partners:** Add partner (Partner name, Website, Logo: PNG, JPG or WebP up to 1 MB, never SVG; Short line and What they do optional; "Show on the website"), and from each row's "⋯" menu Edit (a new logo only if one is picked), Move up, Move down, Hide from the website / Show on the website, Remove (asks first). Rows are numbered in the website's order.
+- **The website:** Home's "What our clients say" shows the 3 newest marked for Home; Case Studies shows the newest marked for Case Studies. Home's partner strip and About Us's partner cards show the partners marked to show, in order. Each section is hidden while it has none. A change shows on the website straight away.
 - Every change is in the audit log.
 
 ### Support request statuses

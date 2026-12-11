@@ -45,6 +45,7 @@ const PUBLIC_ROUTES = [
   'POST /leads/quote',
   'POST /leads/message',
   'GET /website',
+  'GET /website/partners/:id/logo',
   'GET /me/status',
 ];
 

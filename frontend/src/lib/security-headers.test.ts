@@ -22,6 +22,12 @@ describe("security headers", () => {
     );
   });
 
+  it("shows images from this site and the backend (partner logos) only", () => {
+    expect(contentSecurityPolicy(live)).toContain(
+      "img-src 'self' data: blob: https://api.yourdomain.com;",
+    );
+  });
+
   it("blocks framing, plugins and forms posting elsewhere", () => {
     const policy = contentSecurityPolicy(live);
     expect(policy).toContain("frame-ancestors 'none'");

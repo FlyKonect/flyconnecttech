@@ -190,6 +190,7 @@ const pillGroupTitles: Record<PillGroup, string> = {
   contactStatus: "Messages",
   sla: "SLA",
   testimonialPlace: "Testimonial shows on",
+  partnerVisibility: "Partner on the website",
   emailState: "Failed email",
   jobState: "Scheduled job",
 };

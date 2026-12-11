@@ -393,6 +393,14 @@ export const testimonialPlaces: Record<TestimonialPlace, WithTone> = {
   CASE_STUDY: { label: "Case Studies", tone: VIOLET },
 };
 
+/** Whether a partner shows on the website (the Website content screen). */
+export type PartnerVisibility = "SHOWN" | "HIDDEN";
+
+export const partnerVisibilities: Record<PartnerVisibility, WithTone> = {
+  SHOWN: { label: "On the website", tone: GREEN },
+  HIDDEN: { label: "Hidden", tone: SLATE },
+};
+
 // ------------------------------------------------------------ Failed emails
 
 /** An email waiting on the Failed emails screen. */
@@ -435,6 +443,7 @@ export const pillGroups = {
   quoteStatus: quoteStatuses,
   contactStatus: contactStatuses,
   testimonialPlace: testimonialPlaces,
+  partnerVisibility: partnerVisibilities,
   emailState: emailStates,
   jobState: jobStates,
 } as const;

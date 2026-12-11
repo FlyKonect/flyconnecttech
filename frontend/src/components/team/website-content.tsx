@@ -2,7 +2,14 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, Link2, Plus, Quote } from "lucide-react";
+import {
+  ExternalLink,
+  Handshake,
+  ImageUp,
+  Link2,
+  Plus,
+  Quote,
+} from "lucide-react";
 
 import { refreshWebsite } from "@/app/team/(app)/website-content/actions";
 import { FormError } from "@/components/auth/form-message";
@@ -16,13 +23,27 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Textarea } from "@/components/ui/field";
+import { useFieldProps } from "@/components/ui/field-context";
 import { LabelPill } from "@/components/ui/pill";
 import { RowMenu, RowMenuItem } from "@/components/ui/row-menu";
 import { useToast } from "@/components/ui/toast";
+import { env } from "@/env";
 import { apiErrorMessage, apiFetch } from "@/lib/api";
-import type { TeamTestimonial, WebsiteContentView } from "@/lib/team/types";
+import { hostOf } from "@/lib/site-content";
+import type {
+  TeamPartner,
+  TeamTestimonial,
+  WebsiteContentView,
+} from "@/lib/team/types";
 import {
+  DESCRIPTION_MAX,
+  emptyPartner,
   emptyTestimonial,
+  LOGO_ACCEPT,
+  partnerErrors,
+  partnerFormData,
+  type PartnerForm,
+  TAGLINE_MAX,
   HOME_TESTIMONIALS,
   isWebAddress,
   LINK_ERROR,
@@ -85,14 +106,15 @@ function useAfterChange() {
 }
 
 /**
- * Website content (super admins and admins): the live-project link and the
- * client testimonials the public website shows.
+ * Website content (super admins and admins): the live-project link, the
+ * client testimonials and the partners the public website shows.
  */
 export function WebsiteContent({ view }: { view: WebsiteContentView }) {
   return (
     <div className="flex flex-col gap-5">
       <LiveProjectLinkCard saved={view.liveProjectUrl} />
       <TestimonialsCard testimonials={view.testimonials} />
+      <PartnersCard partners={view.partners} />
     </div>
   );
 }
@@ -495,6 +517,473 @@ function RemoveDialog({
         <DialogTitle>Remove this testimonial?</DialogTitle>
         <DialogDescription>
           {testimonial.name}&apos;s quote disappears from the website.
+        </DialogDescription>
+        {error ? (
+          <div className="mt-4">
+            <FormError>{error}</FormError>
+          </div>
+        ) : null}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={remove} disabled={busy}>
+            {busy ? "Removing…" : "Remove"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ---------------------------------------------------------------- partners
+
+/** A logo's full address: it loads from the backend. */
+const logoSrc = (partner: TeamPartner) =>
+  `${env.NEXT_PUBLIC_API_URL}${partner.logoUrl}`;
+
+const partnerForm = (partner: TeamPartner): PartnerForm => ({
+  name: partner.name,
+  websiteUrl: partner.websiteUrl,
+  tagline: partner.tagline ?? "",
+  description: partner.description ?? "",
+  shown: partner.shown,
+});
+
+function PartnersCard({ partners }: { partners: TeamPartner[] }) {
+  const [adding, setAdding] = React.useState(false);
+  const [editing, setEditing] = React.useState<TeamPartner | null>(null);
+  const [removing, setRemoving] = React.useState<TeamPartner | null>(null);
+
+  return (
+    <section aria-labelledby="partners" className={card}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <CardHeading
+          id="partners"
+          icon={Handshake}
+          title="Partners"
+          badge={
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-soft px-1.5 text-[11px] font-bold text-navy-700">
+              <span className="sr-only">, </span>
+              {partners.length}
+            </span>
+          }
+        >
+          Their logos move along Home after the featured project, and About Us
+          shows a card for each, in this order. Use a logo on a clear or white
+          background.
+        </CardHeading>
+        <Button onClick={() => setAdding(true)}>
+          <Plus aria-hidden="true" className="size-4" />
+          Add partner
+        </Button>
+      </div>
+
+      {partners.length === 0 ? (
+        <div className="mt-5 flex flex-col items-center gap-2 rounded-[18px] border-2 border-dashed border-line-2 bg-[#FAFBFD] px-5 py-9 text-center">
+          <Handshake
+            aria-hidden="true"
+            className="size-7 text-gold"
+            strokeWidth={1.8}
+          />
+          <p className="text-sm font-semibold text-navy">No partners yet</p>
+          <p className="text-sm text-muted-foreground">
+            The website hides these sections until you add one.
+          </p>
+        </div>
+      ) : (
+        <ol
+          aria-label="Partners, in the website's order"
+          className="mt-5 flex flex-col gap-3 border-t border-line-3 pt-5"
+        >
+          {partners.map((partner, index) => (
+            <PartnerRow
+              key={partner.id}
+              partner={partner}
+              number={index + 1}
+              first={index === 0}
+              last={index === partners.length - 1}
+              onEdit={() => setEditing(partner)}
+              onRemove={() => setRemoving(partner)}
+            />
+          ))}
+        </ol>
+      )}
+
+      {adding ? <PartnerDialog onClose={() => setAdding(false)} /> : null}
+      {editing ? (
+        <PartnerDialog partner={editing} onClose={() => setEditing(null)} />
+      ) : null}
+      {removing ? (
+        <RemovePartnerDialog
+          partner={removing}
+          onClose={() => setRemoving(null)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function PartnerRow({
+  partner,
+  number,
+  first,
+  last,
+  onEdit,
+  onRemove,
+}: {
+  partner: TeamPartner;
+  number: number;
+  first: boolean;
+  last: boolean;
+  onEdit: () => void;
+  onRemove: () => void;
+}) {
+  const afterChange = useAfterChange();
+  const toast = useToast();
+  const path = `/team/website/partners/${partner.id}`;
+
+  async function run(
+    call: () => Promise<unknown>,
+    message: string,
+  ): Promise<void> {
+    try {
+      await call();
+      await afterChange(message);
+    } catch (failed) {
+      toast(apiErrorMessage(failed), "error");
+    }
+  }
+
+  const move = (direction: "up" | "down") =>
+    run(
+      () => apiFetch(`${path}/move`, { method: "POST", body: { direction } }),
+      `${partner.name} moved ${direction}`,
+    );
+
+  const setShown = (shown: boolean) =>
+    run(
+      () =>
+        apiFetch(path, {
+          method: "POST",
+          body: partnerFormData({ ...partnerForm(partner), shown }, null),
+        }),
+      shown
+        ? `${partner.name} is on the website`
+        : `${partner.name} is hidden from the website`,
+    );
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[18px] border border-line-2 bg-[#FAFBFD] p-4 transition-colors hover:border-[#CBD5E4]">
+      <span
+        aria-hidden="true"
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-soft text-[13px] font-bold text-navy"
+      >
+        {number}
+      </span>
+      <span className="flex h-14 w-[168px] shrink-0 items-center justify-center rounded-xl border border-line-2 bg-white px-3">
+        {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded logo of any size, from the backend */}
+        <img
+          src={logoSrc(partner)}
+          alt={`${partner.name} logo`}
+          className="max-h-9 w-auto max-w-full object-contain"
+        />
+      </span>
+      <div className="min-w-0 flex-[1_1_220px]">
+        <p className="truncate text-[15px] font-bold">{partner.name}</p>
+        <a
+          href={partner.websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex max-w-full items-center gap-1 text-[13px] text-navy-700 hover:underline"
+        >
+          <span className="truncate">{hostOf(partner.websiteUrl)}</span>
+          <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        {partner.tagline ? (
+          <p className="truncate text-[13px] text-muted-foreground">
+            {partner.tagline}
+          </p>
+        ) : null}
+      </div>
+      <LabelPill
+        group="partnerVisibility"
+        value={partner.shown ? "SHOWN" : "HIDDEN"}
+      />
+      <RowMenu label={`Actions for ${partner.name}`}>
+        <RowMenuItem onSelect={onEdit}>Edit</RowMenuItem>
+        <RowMenuItem disabled={first} onSelect={() => move("up")}>
+          Move up
+        </RowMenuItem>
+        <RowMenuItem disabled={last} onSelect={() => move("down")}>
+          Move down
+        </RowMenuItem>
+        <RowMenuItem onSelect={() => setShown(!partner.shown)}>
+          {partner.shown ? "Hide from the website" : "Show on the website"}
+        </RowMenuItem>
+        <RowMenuItem danger onSelect={onRemove}>
+          Remove
+        </RowMenuItem>
+      </RowMenu>
+    </li>
+  );
+}
+
+/**
+ * The logo box in the partner dialog: the logo as it is now (or the one
+ * just picked) and a button that opens the file picker. The Field's label
+ * points at the button.
+ */
+function LogoPicker({
+  current,
+  picked,
+  onPick,
+}: {
+  current: string | null;
+  picked: { file: File; preview: string } | null;
+  onPick: (file: File) => void;
+}) {
+  const field = useFieldProps({});
+  const input = React.useRef<HTMLInputElement>(null);
+  const shown = picked?.preview ?? current;
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="flex h-[72px] w-[200px] items-center justify-center rounded-xl border border-dashed border-line-2 bg-white px-3">
+        {shown ? (
+          // eslint-disable-next-line @next/next/no-img-element -- the logo being uploaded, or the saved one
+          <img
+            src={shown}
+            alt="The logo"
+            className="max-h-12 w-auto max-w-full object-contain"
+          />
+        ) : (
+          <ImageUp
+            aria-hidden="true"
+            className="size-6 text-muted-foreground"
+            strokeWidth={1.8}
+          />
+        )}
+      </span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <Button
+          type="button"
+          variant="outline"
+          {...field}
+          onClick={() => input.current?.click()}
+        >
+          {shown ? "Replace logo" : "Choose logo"}
+        </Button>
+        {picked ? (
+          <span className="max-w-[220px] truncate text-xs text-muted-foreground">
+            {picked.file.name}
+          </span>
+        ) : null}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept={LOGO_ACCEPT}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) onPick(file);
+        }}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+/** Add partner, or Edit partner when one is given. */
+function PartnerDialog({
+  partner,
+  onClose,
+}: {
+  partner?: TeamPartner;
+  onClose: () => void;
+}) {
+  const afterChange = useAfterChange();
+  const [form, setForm] = React.useState<PartnerForm>(() =>
+    partner ? partnerForm(partner) : emptyPartner,
+  );
+  const [picked, setPicked] = React.useState<{
+    file: File;
+    preview: string;
+  } | null>(null);
+  const [tried, setTried] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const logo = picked?.file ?? null;
+  const errors = tried ? partnerErrors(form, logo, Boolean(partner)) : {};
+
+  // The picked logo's preview lives in the browser until the dialog closes.
+  React.useEffect(
+    () => () => {
+      if (picked) URL.revokeObjectURL(picked.preview);
+    },
+    [picked],
+  );
+
+  const set =
+    (key: "name" | "websiteUrl" | "tagline" | "description") =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm({ ...form, [key]: event.target.value });
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    setTried(true);
+    setError("");
+    if (Object.keys(partnerErrors(form, logo, Boolean(partner))).length) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await apiFetch(
+        partner
+          ? `/team/website/partners/${partner.id}`
+          : "/team/website/partners",
+        { method: "POST", body: partnerFormData(form, logo) },
+      );
+      await afterChange(partner ? "Partner saved" : "Partner added");
+      onClose();
+    } catch (failed) {
+      setError(apiErrorMessage(failed));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent>
+        <DialogTitle>{partner ? "Edit partner" : "Add partner"}</DialogTitle>
+        <DialogDescription>
+          Shown on Home and About Us, with a link to their website.
+        </DialogDescription>
+        <form noValidate onSubmit={save} className="mt-5 flex flex-col gap-4">
+          <Field label="Partner name" required error={errors.name}>
+            <Input
+              autoComplete="off"
+              placeholder="Climate Consult"
+              value={form.name}
+              onChange={set("name")}
+            />
+          </Field>
+          <Field
+            label="Website"
+            required
+            error={errors.websiteUrl}
+            hint="The logo and the card link here."
+          >
+            <Input
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              value={form.websiteUrl}
+              onChange={set("websiteUrl")}
+            />
+          </Field>
+          <Field
+            label="Logo"
+            required={!partner}
+            error={errors.logo}
+            hint="PNG, JPG or WebP, up to 1 MB. A wide logo on a clear or white background looks best."
+          >
+            <LogoPicker
+              current={partner ? logoSrc(partner) : null}
+              picked={picked}
+              onPick={(file) =>
+                setPicked({ file, preview: URL.createObjectURL(file) })
+              }
+            />
+          </Field>
+          <Field
+            label="Short line (optional)"
+            error={errors.tagline}
+            hint={`On their card on About Us. Up to ${TAGLINE_MAX} characters.`}
+          >
+            <Input
+              autoComplete="off"
+              placeholder="When precision matters"
+              value={form.tagline}
+              onChange={set("tagline")}
+            />
+          </Field>
+          <Field
+            label="What they do (optional)"
+            error={errors.description}
+            hint={`${form.description.trim().length} of ${DESCRIPTION_MAX} characters`}
+          >
+            <Textarea
+              rows={3}
+              value={form.description}
+              onChange={set("description")}
+            />
+          </Field>
+          <Checkbox
+            className="min-h-9 gap-3"
+            checked={form.shown}
+            onChange={(event) =>
+              setForm({ ...form, shown: event.target.checked })
+            }
+          >
+            Show on the website
+          </Checkbox>
+          {error ? <FormError>{error}</FormError> : null}
+          <DialogFooter className="mt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy ? "Saving…" : partner ? "Save changes" : "Add partner"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RemovePartnerDialog({
+  partner,
+  onClose,
+}: {
+  partner: TeamPartner;
+  onClose: () => void;
+}) {
+  const afterChange = useAfterChange();
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState("");
+
+  async function remove() {
+    setBusy(true);
+    setError("");
+    try {
+      await apiFetch(`/team/website/partners/${partner.id}/remove`, {
+        method: "POST",
+      });
+      await afterChange("Partner removed");
+      onClose();
+    } catch (failed) {
+      setError(apiErrorMessage(failed));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent>
+        <DialogTitle>Remove {partner.name}?</DialogTitle>
+        <DialogDescription>
+          Their logo and card disappear from the website. To take them off for a
+          while, choose Hide from the website instead.
         </DialogDescription>
         {error ? (
           <div className="mt-4">

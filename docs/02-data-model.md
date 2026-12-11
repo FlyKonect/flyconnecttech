@@ -214,9 +214,20 @@ A client's quote shown on the public website, managed on the Website content scr
   - `createdById?`, `createdAt`, `updatedAt`
 - **Shown:** Home takes the 3 newest with `showOnHome`; Case Studies the newest with `showOnCaseStudy`.
 
+### Partner
+A partner company on the public website, managed on the Website content screen (table `partners`).
+- **Fields:**
+  - `id`
+  - `name` (up to 120 characters), `websiteUrl` (a full web address), `tagline?` (up to 80), `description?` (up to 300)
+  - `logo` (the image itself, MEDIUMBLOB) and `logoType` (PNG, JPEG or WebP; at most 1 MB). Kept in the row, not on disk: a logo is a small public image, and this let the migration add the first two partners with their logos.
+  - `shown` (default true), `position` (the website's order, smallest first)
+  - `createdById?`, `createdAt`, `updatedAt`
+- **Shown:** Home's moving logo strip and the cards on About Us, the shown ones by `position`. The logo is served at `/website/partners/<id>/logo?v=<updatedAt>`.
+- **The first two** (added by the migration `partners`): Buraq Integrated Solutions (buraq.com) and Climate Consult (climateconsult.ca).
+
 ### AuditLog
 - **Fields:** `id`, `actorId?`, `action`, `entityType`, `entityId`, `data Json`, `createdAt`.
-- **Actions to record:** user invited, role changed, user disabled, customer created, invitation resent, settings changed, lead converted, testimonial added, changed or removed.
+- **Actions to record:** user invited, role changed, user disabled, customer created, invitation resent, settings changed, lead converted, testimonial added, changed or removed, partner added, changed, moved or removed.
 
 ### Counter
 - **Fields:** `name` (for example `TKT-2026`), `value`. Increment it in the same transaction that creates the record, to produce the readable codes.
@@ -226,7 +237,7 @@ A client's quote shown on the public website, managed on the Website content scr
 - Each support request has messages, status changes and attachments. Its assignee is a DEVELOPER user.
 - Demo requests, quote requests and contact messages are leads. They can each have an owner (a non-developer staff user), activity entries, and a customer once converted. A quote request has many estimates.
 - Users have notifications.
-- Testimonials stand alone; each remembers who added it.
+- Testimonials and partners stand alone; each remembers who added it.
 
 ## Seed (`prisma/seed.ts`)
 - Load `design/sample-data.json` so the app opens with the same people, projects, requests and leads as the design.

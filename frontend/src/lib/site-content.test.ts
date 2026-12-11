@@ -22,8 +22,28 @@ describe("the website's copy of the Website content", () => {
       liveProjectUrl: "https://flyconnect.co.uk",
       home: [sarah],
       caseStudy: sarah,
+      partners: [
+        {
+          id: "p1",
+          name: "Climate Consult",
+          websiteUrl: "https://climateconsult.ca",
+          tagline: null,
+          description: "Supporting technical and government projects.",
+          logoUrl: "/website/partners/p1/logo?v=1",
+        },
+      ],
     };
     expect(parseSiteContent(answer)).toEqual(answer);
+  });
+
+  test("an older backend without partners still works", () => {
+    expect(
+      parseSiteContent({
+        liveProjectUrl: "https://flyconnect.co.uk",
+        home: [],
+        caseStudy: null,
+      }).partners,
+    ).toEqual([]);
   });
 
   test("anything unexpected gives the default link and no quotes", () => {

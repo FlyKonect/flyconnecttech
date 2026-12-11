@@ -34,7 +34,11 @@ export type AuditAction =
   | 'lead.converted'
   | 'testimonial.added'
   | 'testimonial.changed'
-  | 'testimonial.removed';
+  | 'testimonial.removed'
+  | 'partner.added'
+  | 'partner.changed'
+  | 'partner.moved'
+  | 'partner.removed';
 
 export type AuditEntry = {
   actorId: string | null;
@@ -47,7 +51,8 @@ export type AuditEntry = {
     | 'export'
     | 'setting'
     | 'lead'
-    | 'testimonial';
+    | 'testimonial'
+    | 'partner';
   entityId: string;
   data?: Prisma.InputJsonValue;
 };

@@ -9,8 +9,8 @@ import {
 } from "@/lib/site-content";
 
 /**
- * The website's copy of the Website content (testimonials and the
- * live-project link). Kept in the page cache, so pages stay pre-built and
+ * The website's copy of the Website content (testimonials, partners and
+ * the live-project link). Kept in the page cache, so pages stay pre-built and
  * fast. It is refreshed at once after a change on the team screen
  * (refreshWebsite()), and at most a minute later in any case.
  *
@@ -26,7 +26,15 @@ export async function getSiteContent(): Promise<SiteContent> {
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) return FALLBACK_SITE_CONTENT;
-    return parseSiteContent(await response.json());
+    const content = parseSiteContent(await response.json());
+    // Logos load from the backend, so their addresses need its domain.
+    return {
+      ...content,
+      partners: content.partners.map((partner) => ({
+        ...partner,
+        logoUrl: `${env.NEXT_PUBLIC_API_URL}${partner.logoUrl}`,
+      })),
+    };
   } catch {
     return FALLBACK_SITE_CONTENT;
   }

@@ -563,10 +563,25 @@ export type TeamTestimonial = {
   addedBy: string | null;
 };
 
+/** A partner on the Website content screen, shown on the website or not. */
+export type TeamPartner = {
+  id: string;
+  name: string;
+  websiteUrl: string;
+  tagline: string | null;
+  description: string | null;
+  /** On the backend: "/website/partners/<id>/logo?v=…". */
+  logoUrl: string;
+  shown: boolean;
+  addedBy: string | null;
+};
+
 /** GET /team/website: the Website content screen. */
 export type WebsiteContentView = {
   liveProjectUrl: string;
   testimonials: TeamTestimonial[];
+  /** In the website's order. */
+  partners: TeamPartner[];
 };
 
 /** GET /team/profile: the team member's own Profile settings. */

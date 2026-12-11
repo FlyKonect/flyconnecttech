@@ -68,7 +68,7 @@ There is **no public sign-up**. Staff create every account; people activate it f
   - Validate uploads (type and size).
   - Keep audit log entries for account, role and permission changes.
   - Secrets live only in `backend/.env` and `frontend/.env.local`. Nothing secret goes in a `NEXT_PUBLIC_` value.
-  - Security headers: the website's in `frontend/src/lib/security-headers.ts` (used by `next.config.ts`; the standard CSP without nonces, so pages stay pre-built; it only allows calls to the site and `NEXT_PUBLIC_API_URL`), the backend's in `backend/src/security/security-headers.ts`. A new outside script, font, image or address must be added to the policy. Zod runs with `jitless` (`src/env.ts`) so it never tries `new Function()`.
+  - Security headers: the website's in `frontend/src/lib/security-headers.ts` (used by `next.config.ts`; the standard CSP without nonces, so pages stay pre-built; it only allows calls to the site and `NEXT_PUBLIC_API_URL`, and images from both: the partner logos), the backend's in `backend/src/security/security-headers.ts`. A new outside script, font, image or address must be added to the policy. Zod runs with `jitless` (`src/env.ts`) so it never tries `new Function()`.
   - Colours must pass AA contrast; axe checks it. `gold-text` is `#846E21`, slightly darker than the design files' `#887122`.
 
 ## How we work

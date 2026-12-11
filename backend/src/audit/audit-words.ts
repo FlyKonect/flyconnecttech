@@ -33,6 +33,10 @@ export const ACTION_WORDS: Record<AuditAction, string> = {
   'testimonial.added': 'added a testimonial',
   'testimonial.changed': 'edited a testimonial',
   'testimonial.removed': 'removed a testimonial',
+  'partner.added': 'added a website partner',
+  'partner.changed': 'edited a website partner',
+  'partner.moved': 'moved a website partner',
+  'partner.removed': 'removed a website partner',
 };
 
 /** The groups of the "What" filter. */
@@ -73,6 +77,10 @@ export const ACTION_GROUPS: Record<string, AuditAction[]> = {
     'testimonial.added',
     'testimonial.changed',
     'testimonial.removed',
+    'partner.added',
+    'partner.changed',
+    'partner.moved',
+    'partner.removed',
   ],
 };
 
@@ -99,6 +107,10 @@ export function auditSubject(
     return `${entityId.replace('leads-', 'website ')} (${text(d.rows)} rows)`;
   }
   if (action === 'settings.changed') return entityId;
+  if (action.startsWith('partner.')) {
+    const to = d.to as Record<string, unknown> | undefined;
+    return text(d.name) || text(to?.name);
+  }
   if (action === 'user.roleChanged') {
     return `${text(d.email)}: ${text(d.from)} → ${text(d.to)}`;
   }

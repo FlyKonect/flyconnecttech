@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { createPerson, signInBrowser } from "./support/accounts";
 
-// Website content: an admin adds a testimonial and changes the
+// Website content: an admin adds a testimonial, a partner and changes the
 // live-project link on the team panel, and the public website shows them
 // straight away. Everything is put back at the end.
 
@@ -88,5 +88,84 @@ test("a testimonial and the live-project link reach the website", async ({
   await expect(list.getByText(quote)).toHaveCount(0);
   await visitor.goto("/");
   await expect(visitor.getByText(quote)).toHaveCount(0);
+  await visitorWindow.close();
+});
+
+/** A real 1×1 PNG, so the dialog's preview and the website show it. */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
+
+test("a partner reaches Home and About Us, can be hidden and removed", async ({
+  page,
+  browser,
+}) => {
+  const baseURL = test.info().project.use.baseURL;
+  const name = `Partner ${randomUUID().slice(0, 6)}`;
+
+  const admin = await createPerson("admin");
+  await signInBrowser(page.context(), admin);
+  await page.goto("/team/website-content");
+  const list = page.getByRole("list", {
+    name: "Partners, in the website's order",
+  });
+  // The first two came with the migration.
+  await expect(list).toContainText("Buraq Integrated Solutions");
+  await expect(list).toContainText("Climate Consult");
+
+  // Add one: the name, the address and a logo are needed.
+  await page.getByRole("button", { name: "Add partner" }).click();
+  const add = page.getByRole("dialog", { name: "Add partner" });
+  await add.getByRole("button", { name: "Add partner" }).click();
+  await expect(add.getByText("Enter the partner's name")).toBeVisible();
+  await expect(add.getByText("Add the partner's logo")).toBeVisible();
+  await add.getByLabel("Partner name *").fill(name);
+  await add.getByLabel("Website *").fill("https://partner.example.com");
+  await add.locator('input[type="file"]').setInputFiles({
+    name: "logo.png",
+    mimeType: "image/png",
+    buffer: PNG,
+  });
+  await expect(add.getByRole("img", { name: "The logo" })).toBeVisible();
+  await add.getByLabel("Short line (optional)").fill("Built for the test");
+  await add.getByRole("button", { name: "Add partner" }).click();
+  await expect(toast(page, "Partner added")).toBeVisible();
+  await expect(list.getByRole("listitem").last()).toContainText(name);
+
+  // A visitor sees its logo on Home and its card on About Us.
+  const visitorWindow = await browser.newContext({ baseURL });
+  const visitor = await visitorWindow.newPage();
+  await visitor.goto("/");
+  const strip = visitor.getByRole("region", { name: "Our partners" });
+  await expect(strip.getByRole("img", { name, exact: true })).toBeVisible();
+  await expect(
+    strip.getByRole("link", { name: new RegExp(`^${name}`) }),
+  ).toHaveAttribute("href", "https://partner.example.com");
+  await visitor.goto("/about");
+  const cards = visitor.getByRole("region", {
+    name: "The companies we work alongside.",
+  });
+  await expect(cards.getByRole("heading", { name })).toBeAttached();
+  await expect(cards.getByText("Built for the test")).toBeVisible();
+
+  // Hide it: it leaves the website but stays on the screen.
+  const row = list.getByRole("listitem").filter({ hasText: name });
+  await row.getByRole("button", { name: `Actions for ${name}` }).click();
+  await page.getByRole("menuitem", { name: "Hide from the website" }).click();
+  await expect(toast(page, `${name} is hidden from the website`)).toBeVisible();
+  await expect(row).toContainText("Hidden");
+  await visitor.goto("/");
+  await expect(visitor.getByRole("img", { name, exact: true })).toHaveCount(0);
+
+  // Remove it.
+  await row.getByRole("button", { name: `Actions for ${name}` }).click();
+  await page.getByRole("menuitem", { name: "Remove" }).click();
+  await page
+    .getByRole("dialog", { name: `Remove ${name}?` })
+    .getByRole("button", { name: "Remove" })
+    .click();
+  await expect(toast(page, "Partner removed")).toBeVisible();
+  await expect(list.getByText(name)).toHaveCount(0);
   await visitorWindow.close();
 });

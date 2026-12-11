@@ -2,8 +2,9 @@ import { z } from "zod";
 
 /**
  * What the public website shows from the Website content screen: the
- * live-project link and the testimonials (backend GET /website). Read on
- * the server with getSiteContent() from site-content-cache.ts.
+ * live-project link, the testimonials and the partners (backend GET
+ * /website). Read on the server with getSiteContent() from
+ * site-content-cache.ts.
  */
 
 /** The cache tag the website's copy is kept under, refreshed after a save. */
@@ -20,20 +21,37 @@ const testimonialSchema = z.object({
   company: z.string().nullable(),
 });
 
+const partnerSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  websiteUrl: z.url({ protocol: /^https?$/ }),
+  tagline: z.string().nullable(),
+  description: z.string().nullable(),
+  /** The logo on the backend, "/website/partners/<id>/logo?v=…". */
+  logoUrl: z.string().startsWith("/website/partners/"),
+});
+
 const siteContentSchema = z.object({
   liveProjectUrl: z.url({ protocol: /^https?$/ }),
   home: z.array(testimonialSchema),
   caseStudy: testimonialSchema.nullable(),
+  /** Home's moving strip and the cards on About Us, in order. */
+  partners: z.array(partnerSchema).default([]),
 });
 
 export type SiteTestimonial = z.infer<typeof testimonialSchema>;
+export type SitePartner = z.infer<typeof partnerSchema>;
 export type SiteContent = z.infer<typeof siteContentSchema>;
 
-/** Used while the backend can't be reached: the default link, no quotes. */
+/**
+ * Used while the backend can't be reached: the default link, no quotes and
+ * no partners (their sections are hidden).
+ */
 export const FALLBACK_SITE_CONTENT: SiteContent = {
   liveProjectUrl: DEFAULT_LIVE_PROJECT_URL,
   home: [],
   caseStudy: null,
+  partners: [],
 };
 
 /** The backend's answer, checked. Anything unexpected gives the fallback. */
