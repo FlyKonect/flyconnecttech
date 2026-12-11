@@ -4,6 +4,7 @@
  * Converted from design/source/website-Light.dc.html, keeping its
  * copy, order, colours and spacing. Edit it like any other component.
  */
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -21,12 +22,8 @@ export function HomePage() {
     <div className="design-page">
       <HeroSection />
       <TechStackSection />
-      <OurSpecialtyBookingPlatformsSection />
-      <FromAFastWebsiteSection />
-      <SeeItClickItSection />
-      <ConnectTheSystemsYourSection />
+      <WhatWeDoSection />
       <ACompleteTravelBookingSection />
-      <ATechnologyPartnerNotSection />
       <WhatOurClientsSaySection />
       <TechStack2Section />
     </div>
@@ -707,238 +704,147 @@ function TechStackSection() {
   );
 }
 
-function OurSpecialtyBookingPlatformsSection() {
+/**
+ * The four services in one row of cards, each linking to its own page.
+ * It replaces the four long showcases Home had, which repeated those pages
+ * (the client asked for a shorter Home). The words come from them.
+ */
+const WHAT_WE_DO: {
+  title: string;
+  text: string;
+  link: string;
+  href: string;
+  icon: ReactNode;
+  specialty?: boolean;
+}[] = [
+  {
+    title: "Travel technology",
+    text: "Booking platforms that sell: Amadeus and Sabre integration, flight booking websites, agency and hotel booking systems.",
+    link: "Explore travel technology",
+    href: routes.travel,
+    specialty: true,
+    icon: (
+      <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+    ),
+  },
+  {
+    title: "Websites & custom software",
+    text: "A brand-new site, a redesign, or software that replaces spreadsheets, built to fit your process.",
+    link: "Explore website development",
+    href: routes.websiteDevelopment,
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </>
+    ),
+  },
+  {
+    title: "UI/UX design",
+    text: "User flows and a clickable Figma prototype first, so decisions are made early, when they are cheap to change.",
+    link: "Explore UI/UX design",
+    href: routes.uiUxDesign,
+    icon: (
+      <>
+        <path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z" />
+        <path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18" />
+        <path d="m2.3 2.3 7.286 7.286" />
+        <circle cx="11" cy="11" r="2" />
+      </>
+    ),
+  },
+  {
+    title: "API integrations",
+    text: "GDS providers, payment gateways, CRMs and custom APIs, connected securely and kept in sync.",
+    link: "Explore API integrations",
+    href: routes.apiIntegrations,
+    icon: (
+      <>
+        <path d="M12 22v-5" />
+        <path d="M9 8V2" />
+        <path d="M15 8V2" />
+        <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" />
+      </>
+    ),
+  },
+];
+
+function ArrowIcon() {
   return (
-    <section id="travel" style={{ padding: "clamp(72px, 9vw, 120px) 0" }}>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+}
+
+function WhatWeDoSection() {
+  return (
+    <section
+      id="services"
+      aria-labelledby="what-we-do-heading"
+      style={{
+        padding: "clamp(64px, 8vw, 104px) 0",
+        background: "#F6F9FF",
+        borderTop: "1px solid #E8EDF4",
+        borderBottom: "1px solid #E8EDF4",
+      }}
+    >
       <div
         style={{
           maxWidth: "1240px",
           margin: "0 auto",
           padding: "0 clamp(20px, 4vw, 40px)",
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "clamp(40px, 6vw, 80px)",
         }}
       >
-        <div style={{ flex: "1 1 460px", minWidth: "0" }}>
-          <p
-            style={{
-              margin: "0",
-              fontSize: "14px",
-              fontWeight: "600",
-              color: "#846E21",
-            }}
-          >
-            {"Travel technology · Amadeus & Sabre"}
-          </p>
-          <h2
-            style={{
-              margin: "12px 0 0",
-              fontFamily: "var(--font-heading)",
-              fontSize: "clamp(32px, 4vw, 48px)",
-              lineHeight: "1.08",
-              letterSpacing: "-0.03em",
-              fontWeight: "700",
-            }}
-          >
-            Our specialty: booking platforms that sell.
-          </h2>
-          <p
-            style={{
-              margin: "18px 0 0",
-              fontSize: "18px",
-              lineHeight: "1.6",
-              color: "#3E4C66",
-            }}
-          >
-            We built a complete Amadeus-powered booking and agency platform, so
-            we know where the hard parts are: live fares, price changes,
-            ticketing and agent commissions.
-          </p>
-          <div
-            style={{
-              marginTop: "28px",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-              gap: "12px 24px",
-              fontSize: "15px",
-              color: "#23324F",
-            }}
-          >
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            gap: "12px 20px",
+          }}
+        >
+          <div style={{ maxWidth: "640px" }}>
+            <p
+              style={{
+                margin: "0",
+                fontSize: "14px",
+                fontWeight: "600",
+                color: "#846E21",
+              }}
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Amadeus API integration
-            </span>
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
+              What we do
+            </p>
+            <h2
+              id="what-we-do-heading"
+              style={{
+                margin: "12px 0 0",
+                fontFamily: "var(--font-heading)",
+                fontSize: "clamp(32px, 4vw, 48px)",
+                lineHeight: "1.08",
+                letterSpacing: "-0.03em",
+                fontWeight: "700",
+              }}
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Sabre GDS integration
-            </span>
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Flight booking websites
-            </span>
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              {"B2B & B2C travel portals"}
-            </span>
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              {"Agent & sub-agent management"}
-            </span>
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Agency management systems
-            </span>
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              {"Flight search & booking engines"}
-            </span>
-            <span
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#846E21"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                style={{ flexShrink: "0", marginTop: "2px" }}
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Hotel booking systems
-            </span>
+              One service, or the whole journey.
+            </h2>
           </div>
-          <div
-            style={{
-              marginTop: "32px",
-              padding: "20px 22px",
-              borderRadius: "14px",
-              background: "#F6F9FF",
-              border: "1px solid #E1E8F2",
-              fontSize: "15px",
-              lineHeight: "1.6",
-              color: "#23324F",
-            }}
-          >
-            <strong>Two ways to start:</strong> add Amadeus or Sabre to your
-            existing travel website, or launch a complete booking platform from
-            scratch.
-          </div>{" "}
           <Link
-            href={routes.travel}
+            href={routes.services}
             style={{
-              marginTop: "28px",
               display: "inline-flex",
               alignItems: "center",
               gap: "8px",
@@ -949,1217 +855,126 @@ function OurSpecialtyBookingPlatformsSection() {
               textDecoration: "none",
             }}
           >
-            Explore travel technology
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
+            See all services
+            <ArrowIcon />
           </Link>
         </div>
-        <div
+        <ul
           style={{
-            flex: "1 1 440px",
-            minWidth: "0",
-            padding: "clamp(20px, 3vw, 32px)",
-            borderRadius: "22px",
-            background: "linear-gradient(160deg, #EEF3FC 0%, #F8FAFD 100%)",
-            border: "1px solid #E1E8F2",
+            margin: "40px 0 0",
+            padding: "0",
+            listStyle: "none",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+            gap: "16px",
           }}
         >
-          <div
-            style={{
-              background: "#FFFFFF",
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-              boxShadow: "0 20px 40px -20px rgba(2,26,84,0.2)",
-              padding: "20px",
-            }}
-          >
-            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-              <span
-                style={{
-                  padding: "8px 14px",
-                  borderRadius: "999px",
-                  background: "#021A54",
-                  color: "#FFFFFF",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                }}
-              >
-                Return
-              </span>
-              <span
-                style={{
-                  padding: "8px 14px",
-                  borderRadius: "999px",
-                  background: "#F1F5FA",
-                  color: "#3E4C66",
-                  fontSize: "13px",
-                  fontWeight: "500",
-                }}
-              >
-                One way
-              </span>
-              <span
-                style={{
-                  padding: "8px 14px",
-                  borderRadius: "999px",
-                  background: "#F1F5FA",
-                  color: "#3E4C66",
-                  fontSize: "13px",
-                  fontWeight: "500",
-                }}
-              >
-                Multi-city
-              </span>
-            </div>
-            <div
+          {WHAT_WE_DO.map((service) => (
+            <li
+              key={service.title}
               style={{
-                marginTop: "16px",
-                display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                gap: "10px",
-              }}
-            >
-              <div
-                style={{
-                  padding: "12px 14px",
-                  border: "1px solid #E1E8F2",
-                  borderRadius: "12px",
-                }}
-              >
-                <p style={{ margin: "0", fontSize: "11px", color: "#5A6882" }}>
-                  From
-                </p>
-                <p
-                  style={{
-                    margin: "3px 0 0",
-                    fontSize: "15px",
-                    fontWeight: "600",
-                  }}
-                >
-                  London (LHR)
-                </p>
-              </div>
-              <div
-                style={{
-                  padding: "12px 14px",
-                  border: "1px solid #E1E8F2",
-                  borderRadius: "12px",
-                }}
-              >
-                <p style={{ margin: "0", fontSize: "11px", color: "#5A6882" }}>
-                  To
-                </p>
-                <p
-                  style={{
-                    margin: "3px 0 0",
-                    fontSize: "15px",
-                    fontWeight: "600",
-                  }}
-                >
-                  Dubai (DXB)
-                </p>
-              </div>
-              <div
-                style={{
-                  padding: "12px 14px",
-                  border: "1px solid #E1E8F2",
-                  borderRadius: "12px",
-                }}
-              >
-                <p style={{ margin: "0", fontSize: "11px", color: "#5A6882" }}>
-                  Depart · Return
-                </p>
-                <p
-                  style={{
-                    margin: "3px 0 0",
-                    fontSize: "15px",
-                    fontWeight: "600",
-                  }}
-                >
-                  14 Dec · 21 Dec
-                </p>
-              </div>
-              <div
-                style={{
-                  padding: "12px 14px",
-                  border: "1px solid #E1E8F2",
-                  borderRadius: "12px",
-                }}
-              >
-                <p style={{ margin: "0", fontSize: "11px", color: "#5A6882" }}>
-                  Travellers
-                </p>
-                <p
-                  style={{
-                    margin: "3px 0 0",
-                    fontSize: "15px",
-                    fontWeight: "600",
-                  }}
-                >
-                  2 adults · Economy
-                </p>
-              </div>
-            </div>{" "}
-            <span
-              style={{
-                marginTop: "14px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                height: "48px",
-                borderRadius: "10px",
-                background: "#021A54",
-                color: "#FFFFFF",
-                fontSize: "15px",
-                fontWeight: "600",
-              }}
-            >
-              Search flights
-            </span>
-          </div>
-          <div
-            style={{
-              marginTop: "14px",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "10px",
-            }}
-          >
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "10px 14px",
+                padding: "28px",
                 background: "#FFFFFF",
-                border: "1px solid #E1E8F2",
-                borderRadius: "12px",
-                fontSize: "13px",
-                color: "#23324F",
-              }}
-            >
-              <span
-                style={{
-                  width: "8px",
-                  height: "8px",
-                  borderRadius: "50%",
-                  background: "#16A34A",
-                }}
-              />
-              Amadeus · live on FlyConnect
-            </span>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "10px 14px",
-                background: "#FFFFFF",
-                border: "1px solid #E1E8F2",
-                borderRadius: "12px",
-                fontSize: "13px",
-                color: "#23324F",
-              }}
-            >
-              Fare re-checked before payment
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FromAFastWebsiteSection() {
-  return (
-    <section
-      id="services"
-      style={{
-        padding: "clamp(72px, 9vw, 120px) 0",
-        borderTop: "1px solid #E8EDF4",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1240px",
-          margin: "0 auto",
-          padding: "0 clamp(20px, 4vw, 40px)",
-          display: "flex",
-          flexWrap: "wrap-reverse",
-          alignItems: "center",
-          gap: "clamp(40px, 6vw, 80px)",
-        }}
-      >
-        <div style={{ flex: "1 1 440px", minWidth: "0" }}>
-          <div
-            style={{
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-              overflow: "hidden",
-              boxShadow: "0 24px 48px -24px rgba(2,26,84,0.25)",
-              background: "#FFFFFF",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                height: "36px",
-                padding: "0 14px",
-                background: "#F6F9FF",
-                borderBottom: "1px solid #E8EDF4",
-              }}
-            >
-              <span
-                style={{
-                  width: "9px",
-                  height: "9px",
-                  borderRadius: "50%",
-                  background: "#D5DDE9",
-                }}
-              />
-              <span
-                style={{
-                  width: "9px",
-                  height: "9px",
-                  borderRadius: "50%",
-                  background: "#D5DDE9",
-                }}
-              />
-              <span
-                style={{
-                  width: "9px",
-                  height: "9px",
-                  borderRadius: "50%",
-                  background: "#D5DDE9",
-                }}
-              />
-              <span
-                style={{
-                  marginLeft: "12px",
-                  flex: "1",
-                  height: "18px",
-                  borderRadius: "6px",
-                  background: "#FFFFFF",
-                  border: "1px solid #E8EDF4",
-                }}
-              />
-            </div>
-            <div
-              aria-hidden="true"
-              style={{
-                padding: "22px",
+                border: service.specialty
+                  ? "1px solid rgba(211,175,52,0.55)"
+                  : "1px solid #E1E8F2",
+                borderRadius: "16px",
                 display: "flex",
                 flexDirection: "column",
-                gap: "14px",
               }}
             >
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "space-between",
                   alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
                 }}
               >
-                <div
+                <span
                   style={{
-                    width: "90px",
-                    height: "12px",
-                    borderRadius: "4px",
-                    background: "#021A54",
+                    width: "48px",
+                    height: "48px",
+                    flex: "none",
+                    borderRadius: "12px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    background: "rgba(211,175,52,0.13)",
+                    color: "#846E21",
                   }}
-                />
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <div
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    {service.icon}
+                  </svg>
+                </span>
+                {service.specialty ? (
+                  <span
                     style={{
-                      width: "40px",
-                      height: "8px",
-                      borderRadius: "4px",
-                      background: "#D5DDE9",
+                      padding: "4px 10px",
+                      borderRadius: "999px",
+                      background: "rgba(211,175,52,0.16)",
+                      fontSize: "12px",
+                      fontWeight: "700",
+                      color: "#6B5A1B",
                     }}
-                  />
-                  <div
-                    style={{
-                      width: "40px",
-                      height: "8px",
-                      borderRadius: "4px",
-                      background: "#D5DDE9",
-                    }}
-                  />
-                  <div
-                    style={{
-                      width: "56px",
-                      height: "20px",
-                      borderRadius: "6px",
-                      background: "#D3AF34",
-                    }}
-                  />
-                </div>
+                  >
+                    Our specialty
+                  </span>
+                ) : null}
               </div>
-              <div
+              <h3
                 style={{
-                  padding: "26px 22px",
-                  borderRadius: "12px",
-                  background: "#F1F5FB",
+                  margin: "20px 0 0",
+                  fontFamily: "var(--font-heading)",
+                  fontSize: "20px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
                 }}
               >
-                <div
-                  style={{
-                    width: "70%",
-                    height: "16px",
-                    borderRadius: "4px",
-                    background: "#021A54",
-                  }}
-                />
-                <div
-                  style={{
-                    marginTop: "10px",
-                    width: "50%",
-                    height: "16px",
-                    borderRadius: "4px",
-                    background: "#021A54",
-                  }}
-                />
-                <div
-                  style={{
-                    marginTop: "14px",
-                    width: "80%",
-                    height: "8px",
-                    borderRadius: "4px",
-                    background: "#C8D3E3",
-                  }}
-                />
-                <div
-                  style={{
-                    marginTop: "16px",
-                    width: "110px",
-                    height: "28px",
-                    borderRadius: "8px",
-                    background: "#D3AF34",
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                  gap: "10px",
-                }}
-              >
-                <div
-                  style={{
-                    height: "70px",
-                    borderRadius: "10px",
-                    border: "1px solid #E8EDF4",
-                  }}
-                />
-                <div
-                  style={{
-                    height: "70px",
-                    borderRadius: "10px",
-                    border: "1px solid #E8EDF4",
-                  }}
-                />
-                <div
-                  style={{
-                    height: "70px",
-                    borderRadius: "10px",
-                    border: "1px solid #E8EDF4",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div style={{ flex: "1 1 460px", minWidth: "0" }}>
-          <p
-            style={{
-              margin: "0",
-              fontSize: "14px",
-              fontWeight: "600",
-              color: "#846E21",
-            }}
-          >
-            {"Websites & custom software"}
-          </p>
-          <h2
-            style={{
-              margin: "12px 0 0",
-              fontFamily: "var(--font-heading)",
-              fontSize: "clamp(32px, 4vw, 48px)",
-              lineHeight: "1.08",
-              letterSpacing: "-0.03em",
-              fontWeight: "700",
-            }}
-          >
-            From a fast website to a full business system.
-          </h2>
-          <p
-            style={{
-              margin: "18px 0 0",
-              fontSize: "18px",
-              lineHeight: "1.6",
-              color: "#3E4C66",
-            }}
-          >
-            Whether you need a brand-new site, a redesign, or software that
-            replaces spreadsheets, we build it to fit your process.
-          </p>
-          <div
-            style={{
-              marginTop: "28px",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: "20px",
-            }}
-          >
-            <div>
-              <p style={{ margin: "0", fontSize: "15px", fontWeight: "700" }}>
-                Website development
-              </p>
+                {service.title}
+              </h3>
               <p
                 style={{
                   margin: "10px 0 0",
                   fontSize: "15px",
-                  lineHeight: "1.85",
+                  lineHeight: "1.6",
                   color: "#3E4C66",
                 }}
               >
-                Business websites
-                <br />
-                E-commerce websites
-                <br />
-                SaaS platforms
-                <br />
-                Custom web applications
-                <br />
-                Landing pages
-                <br />
-                Admin dashboards
-                <br />
-                Customer portals
+                {service.text}
               </p>
-            </div>
-            <div>
-              <p style={{ margin: "0", fontSize: "15px", fontWeight: "700" }}>
-                Custom software
-              </p>
-              <p
+              <Link
+                href={service.href}
                 style={{
-                  margin: "10px 0 0",
+                  marginTop: "auto",
+                  paddingTop: "18px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  minHeight: "44px",
                   fontSize: "15px",
-                  lineHeight: "1.85",
-                  color: "#3E4C66",
-                }}
-              >
-                Business management systems
-                <br />
-                Inventory management
-                <br />
-                Booking management
-                <br />
-                SaaS development
-                <br />
-                Enterprise dashboards
-                <br />
-                Automation solutions
-              </p>
-            </div>
-          </div>{" "}
-          <Link
-            href={routes.websiteDevelopment}
-            style={{
-              marginTop: "28px",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              minHeight: "44px",
-              fontSize: "16px",
-              fontWeight: "600",
-              color: "#846E21",
-              textDecoration: "none",
-            }}
-          >
-            Explore website development
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SeeItClickItSection() {
-  return (
-    <section
-      id="design"
-      style={{
-        padding: "clamp(72px, 9vw, 120px) 0",
-        borderTop: "1px solid #E8EDF4",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1240px",
-          margin: "0 auto",
-          padding: "0 clamp(20px, 4vw, 40px)",
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "clamp(40px, 6vw, 80px)",
-        }}
-      >
-        <div style={{ flex: "1 1 460px", minWidth: "0" }}>
-          <p
-            style={{
-              margin: "0",
-              fontSize: "14px",
-              fontWeight: "600",
-              color: "#846E21",
-            }}
-          >
-            UI/UX design
-          </p>
-          <h2
-            style={{
-              margin: "12px 0 0",
-              fontFamily: "var(--font-heading)",
-              fontSize: "clamp(32px, 4vw, 48px)",
-              lineHeight: "1.08",
-              letterSpacing: "-0.03em",
-              fontWeight: "700",
-            }}
-          >
-            See it, click it, approve it, before we build it.
-          </h2>
-          <p
-            style={{
-              margin: "18px 0 0",
-              fontSize: "18px",
-              lineHeight: "1.6",
-              color: "#3E4C66",
-            }}
-          >
-            Every project starts with user flows and a clickable Figma
-            prototype, so decisions are made early, when they are cheap to
-            change.
-          </p>
-          <div
-            style={{
-              marginTop: "28px",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "8px",
-            }}
-          >
-            <span
-              style={{
-                padding: "9px 14px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                fontSize: "14px",
-                color: "#23324F",
-              }}
-            >
-              Website UI/UX
-            </span>
-            <span
-              style={{
-                padding: "9px 14px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                fontSize: "14px",
-                color: "#23324F",
-              }}
-            >
-              Figma prototypes
-            </span>
-            <span
-              style={{
-                padding: "9px 14px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                fontSize: "14px",
-                color: "#23324F",
-              }}
-            >
-              Dashboard design
-            </span>
-            <span
-              style={{
-                padding: "9px 14px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                fontSize: "14px",
-                color: "#23324F",
-              }}
-            >
-              Mobile app design
-            </span>
-            <span
-              style={{
-                padding: "9px 14px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                fontSize: "14px",
-                color: "#23324F",
-              }}
-            >
-              Responsive web design
-            </span>
-          </div>{" "}
-          <Link
-            href={routes.uiUxDesign}
-            style={{
-              marginTop: "28px",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              minHeight: "44px",
-              fontSize: "16px",
-              fontWeight: "600",
-              color: "#846E21",
-              textDecoration: "none",
-            }}
-          >
-            Explore UI/UX design
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </Link>
-        </div>
-        <div
-          style={{
-            flex: "1 1 440px",
-            minWidth: "0",
-            position: "relative",
-            padding: "28px",
-            borderRadius: "22px",
-            background: "#F6F9FF",
-            border: "1px solid #E1E8F2",
-            backgroundImage: "radial-gradient(#D5DDE9 1px, transparent 1px)",
-            backgroundSize: "18px 18px",
-          }}
-        >
-          <div
-            aria-hidden="true"
-            style={{ display: "flex", gap: "16px", alignItems: "flex-start" }}
-          >
-            <div
-              style={{
-                flex: "1.4 1 0",
-                minWidth: "0",
-                position: "relative",
-                padding: "14px",
-                background: "#FFFFFF",
-                border: "2px solid #D3AF34",
-                borderRadius: "8px",
-              }}
-            >
-              <span
-                style={{
-                  position: "absolute",
-                  left: "-2px",
-                  top: "-26px",
-                  padding: "3px 8px",
-                  borderRadius: "4px 4px 0 0",
-                  background: "#D3AF34",
-                  color: "#021A54",
-                  fontSize: "11px",
                   fontWeight: "600",
+                  color: "#846E21",
+                  textDecoration: "none",
                 }}
               >
-                Checkout · Desktop
-              </span>{" "}
-              <div
-                style={{
-                  height: "10px",
-                  width: "50%",
-                  borderRadius: "3px",
-                  background: "#021A54",
-                }}
-              />
-              <div
-                style={{
-                  marginTop: "12px",
-                  height: "34px",
-                  borderRadius: "6px",
-                  border: "1px solid #E1E8F2",
-                }}
-              />
-              <div
-                style={{
-                  marginTop: "8px",
-                  height: "34px",
-                  borderRadius: "6px",
-                  border: "1px solid #E1E8F2",
-                }}
-              />
-              <div style={{ marginTop: "8px", display: "flex", gap: "8px" }}>
-                <div
-                  style={{
-                    flex: "1",
-                    height: "34px",
-                    borderRadius: "6px",
-                    border: "1px solid #E1E8F2",
-                  }}
-                />
-                <div
-                  style={{
-                    flex: "1",
-                    height: "34px",
-                    borderRadius: "6px",
-                    border: "1px solid #E1E8F2",
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  marginTop: "14px",
-                  height: "36px",
-                  borderRadius: "6px",
-                  background: "#D3AF34",
-                }}
-              />
-            </div>
-            <div
-              style={{
-                flex: "0.8 1 0",
-                minWidth: "0",
-                padding: "10px",
-                background: "#FFFFFF",
-                border: "1px solid #D5DDE9",
-                borderRadius: "18px",
-              }}
-            >
-              <div
-                style={{
-                  height: "6px",
-                  width: "36%",
-                  margin: "0 auto 10px",
-                  borderRadius: "3px",
-                  background: "#D5DDE9",
-                }}
-              />
-              <div
-                style={{
-                  height: "64px",
-                  borderRadius: "8px",
-                  background: "rgba(211,175,52,0.13)",
-                }}
-              />
-              <div
-                style={{
-                  marginTop: "8px",
-                  height: "8px",
-                  width: "70%",
-                  borderRadius: "3px",
-                  background: "#D5DDE9",
-                }}
-              />
-              <div
-                style={{
-                  marginTop: "6px",
-                  height: "8px",
-                  width: "50%",
-                  borderRadius: "3px",
-                  background: "#D5DDE9",
-                }}
-              />
-              <div
-                style={{
-                  marginTop: "26px",
-                  height: "26px",
-                  borderRadius: "6px",
-                  background: "#D3AF34",
-                }}
-              />
-            </div>
-          </div>{" "}
-          <span
-            style={{
-              marginTop: "18px",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              padding: "6px 10px",
-              borderRadius: "999px 999px 999px 4px",
-              background: "#021A54",
-              color: "#FFFFFF",
-              fontSize: "12px",
-              fontWeight: "600",
-            }}
-          >
-            Your feedback here
-          </span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ConnectTheSystemsYourSection() {
-  return (
-    <section
-      id="integrations"
-      style={{
-        padding: "clamp(72px, 9vw, 120px) 0",
-        borderTop: "1px solid #E8EDF4",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1240px",
-          margin: "0 auto",
-          padding: "0 clamp(20px, 4vw, 40px)",
-          display: "flex",
-          flexWrap: "wrap-reverse",
-          alignItems: "center",
-          gap: "clamp(40px, 6vw, 80px)",
-        }}
-      >
-        <div
-          style={{
-            flex: "1 1 440px",
-            minWidth: "0",
-            background: "#FFFFFF",
-            border: "1px solid #E1E8F2",
-            borderRadius: "18px",
-            boxShadow: "0 24px 48px -28px rgba(2,26,84,0.25)",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              padding: "16px 20px",
-              borderBottom: "1px solid #EEF2F7",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <p style={{ margin: "0", fontSize: "15px", fontWeight: "600" }}>
-              Integrations
-            </p>
-            <span style={{ fontSize: "12px", color: "#5A6882" }}>
-              Your platform
-            </span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              padding: "14px 20px",
-            }}
-          >
-            <span>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "14px",
-                  fontWeight: "600",
-                }}
-              >
-                Amadeus API
-              </span>
-              <span
-                style={{ display: "block", fontSize: "12px", color: "#5A6882" }}
-              >
-                {"Flight search, pricing & booking"}
-              </span>
-            </span>
-            <span
-              style={{
-                padding: "4px 10px",
-                borderRadius: "999px",
-                background: "#E7F6EC",
-                color: "#166534",
-                fontSize: "12px",
-                fontWeight: "600",
-                whiteSpace: "nowrap",
-              }}
-            >
-              In production
-            </span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              padding: "14px 20px",
-              borderTop: "1px solid #EEF2F7",
-            }}
-          >
-            <span>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "14px",
-                  fontWeight: "600",
-                }}
-              >
-                Stripe
-              </span>
-              <span
-                style={{ display: "block", fontSize: "12px", color: "#5A6882" }}
-              >
-                {"Checkout, payment links & webhooks"}
-              </span>
-            </span>
-            <span
-              style={{
-                padding: "4px 10px",
-                borderRadius: "999px",
-                background: "#E7F6EC",
-                color: "#166534",
-                fontSize: "12px",
-                fontWeight: "600",
-                whiteSpace: "nowrap",
-              }}
-            >
-              In production
-            </span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              padding: "14px 20px",
-              borderTop: "1px solid #EEF2F7",
-            }}
-          >
-            <span>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "14px",
-                  fontWeight: "600",
-                }}
-              >
-                Sabre API
-              </span>
-              <span
-                style={{ display: "block", fontSize: "12px", color: "#5A6882" }}
-              >
-                GDS content and booking
-              </span>
-            </span>
-            <span
-              style={{
-                padding: "4px 10px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                color: "#3E4C66",
-                fontSize: "12px",
-                fontWeight: "600",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Available
-            </span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              padding: "14px 20px",
-              borderTop: "1px solid #EEF2F7",
-            }}
-          >
-            <span>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "14px",
-                  fontWeight: "600",
-                }}
-              >
-                CRM
-              </span>
-              <span
-                style={{ display: "block", fontSize: "12px", color: "#5A6882" }}
-              >
-                Leads, customers and follow-ups
-              </span>
-            </span>
-            <span
-              style={{
-                padding: "4px 10px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                color: "#3E4C66",
-                fontSize: "12px",
-                fontWeight: "600",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Available
-            </span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              padding: "14px 20px",
-              borderTop: "1px solid #EEF2F7",
-            }}
-          >
-            <span>
-              <span
-                style={{
-                  display: "block",
-                  fontSize: "14px",
-                  fontWeight: "600",
-                }}
-              >
-                Custom REST API
-              </span>
-              <span
-                style={{ display: "block", fontSize: "12px", color: "#5A6882" }}
-              >
-                Built and documented for your partners
-              </span>
-            </span>
-            <span
-              style={{
-                padding: "4px 10px",
-                borderRadius: "999px",
-                background: "#F1F5FA",
-                color: "#3E4C66",
-                fontSize: "12px",
-                fontWeight: "600",
-                whiteSpace: "nowrap",
-              }}
-            >
-              Available
-            </span>
-          </div>
-        </div>
-        <div style={{ flex: "1 1 460px", minWidth: "0" }}>
-          <p
-            style={{
-              margin: "0",
-              fontSize: "14px",
-              fontWeight: "600",
-              color: "#846E21",
-            }}
-          >
-            {"API & payment integrations"}
-          </p>
-          <h2
-            style={{
-              margin: "12px 0 0",
-              fontFamily: "var(--font-heading)",
-              fontSize: "clamp(32px, 4vw, 48px)",
-              lineHeight: "1.08",
-              letterSpacing: "-0.03em",
-              fontWeight: "700",
-            }}
-          >
-            Connect the systems your business already runs on.
-          </h2>
-          <p
-            style={{
-              margin: "18px 0 0",
-              fontSize: "18px",
-              lineHeight: "1.6",
-              color: "#3E4C66",
-            }}
-          >
-            GDS providers, payment gateways, CRMs and custom APIs, connected
-            securely, with webhooks and error handling that keep bookings and
-            payments in sync.
-          </p>
-          <p
-            style={{
-              margin: "24px 0 0",
-              fontSize: "15px",
-              lineHeight: "1.85",
-              color: "#23324F",
-            }}
-          >
-            Amadeus API · Sabre API · Stripe payments · Payment gateway
-            integrations · CRM integrations · Custom REST APIs · Third-party
-            software
-          </p>{" "}
-          <Link
-            href={routes.apiIntegrations}
-            style={{
-              marginTop: "20px",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              minHeight: "44px",
-              fontSize: "16px",
-              fontWeight: "600",
-              color: "#846E21",
-              textDecoration: "none",
-            }}
-          >
-            Explore API integrations
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </Link>
-        </div>
+                {service.link}
+                <ArrowIcon />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -2460,371 +1275,6 @@ function ACompleteTravelBookingSection() {
               </p>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ATechnologyPartnerNotSection() {
-  return (
-    <section
-      id="about"
-      style={{
-        padding: "clamp(72px, 9vw, 120px) 0",
-        background: "#F6F9FF",
-        borderTop: "1px solid #E8EDF4",
-        borderBottom: "1px solid #E8EDF4",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1240px",
-          margin: "0 auto",
-          padding: "0 clamp(20px, 4vw, 40px)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            gap: "20px",
-          }}
-        >
-          <div style={{ maxWidth: "640px" }}>
-            <p
-              style={{
-                margin: "0",
-                fontSize: "14px",
-                fontWeight: "600",
-                color: "#846E21",
-              }}
-            >
-              Why choose us
-            </p>
-            <h2
-              style={{
-                margin: "12px 0 0",
-                fontFamily: "var(--font-heading)",
-                fontSize: "clamp(32px, 4vw, 48px)",
-                lineHeight: "1.08",
-                letterSpacing: "-0.03em",
-                fontWeight: "700",
-              }}
-            >
-              A technology partner, not just a vendor.
-            </h2>
-          </div>
-        </div>
-        <div
-          style={{
-            marginTop: "48px",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: "16px",
-          }}
-        >
-          <div
-            style={{
-              padding: "28px",
-              background: "#FFFFFF",
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-            }}
-          >
-            <span style={{ color: "#846E21" }}>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-              </svg>
-            </span>
-            <p
-              style={{
-                margin: "16px 0 0",
-                fontSize: "18px",
-                fontWeight: "700",
-              }}
-            >
-              Proven travel-tech depth
-            </p>
-            <p
-              style={{
-                margin: "8px 0 0",
-                fontSize: "15px",
-                lineHeight: "1.6",
-                color: "#3E4C66",
-              }}
-            >
-              A working Amadeus booking platform shipped, not just a prototype.
-            </p>
-          </div>
-          <div
-            style={{
-              padding: "28px",
-              background: "#FFFFFF",
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-            }}
-          >
-            <span style={{ color: "#846E21" }}>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-                <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-                <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
-              </svg>
-            </span>
-            <p
-              style={{
-                margin: "16px 0 0",
-                fontSize: "18px",
-                fontWeight: "700",
-              }}
-            >
-              Design to deployment
-            </p>
-            <p
-              style={{
-                margin: "8px 0 0",
-                fontSize: "15px",
-                lineHeight: "1.6",
-                color: "#3E4C66",
-              }}
-            >
-              UI/UX, frontend, backend and integrations from one team.
-            </p>
-          </div>
-          <div
-            style={{
-              padding: "28px",
-              background: "#FFFFFF",
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-            }}
-          >
-            <span style={{ color: "#846E21" }}>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 3v18h18" />
-                <path d="M18 17V9" />
-                <path d="M13 17V5" />
-                <path d="M8 17v-3" />
-              </svg>
-            </span>
-            <p
-              style={{
-                margin: "16px 0 0",
-                fontSize: "18px",
-                fontWeight: "700",
-              }}
-            >
-              Built to scale
-            </p>
-            <p
-              style={{
-                margin: "8px 0 0",
-                fontSize: "15px",
-                lineHeight: "1.6",
-                color: "#3E4C66",
-              }}
-            >
-              Typed, tested stacks: Next.js, TypeScript, Node.js, PostgreSQL.
-            </p>
-          </div>
-          <div
-            style={{
-              padding: "28px",
-              background: "#FFFFFF",
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-            }}
-          >
-            <span style={{ color: "#846E21" }}>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </span>
-            <p
-              style={{
-                margin: "16px 0 0",
-                fontSize: "18px",
-                fontWeight: "700",
-              }}
-            >
-              Secure by design
-            </p>
-            <p
-              style={{
-                margin: "8px 0 0",
-                fontSize: "15px",
-                lineHeight: "1.6",
-                color: "#3E4C66",
-              }}
-            >
-              Role-based access, and card data handled by Stripe, never stored
-              by you.
-            </p>
-          </div>
-          <div
-            style={{
-              padding: "28px",
-              background: "#FFFFFF",
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-            }}
-          >
-            <span style={{ color: "#846E21" }}>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
-              </svg>
-            </span>
-            <p
-              style={{
-                margin: "16px 0 0",
-                fontSize: "18px",
-                fontWeight: "700",
-              }}
-            >
-              Clear scope and estimates
-            </p>
-            <p
-              style={{
-                margin: "8px 0 0",
-                fontSize: "15px",
-                lineHeight: "1.6",
-                color: "#3E4C66",
-              }}
-            >
-              Know what is built, when, and at what cost before we start.
-            </p>
-          </div>
-          <div
-            style={{
-              padding: "28px",
-              background: "#FFFFFF",
-              border: "1px solid #E1E8F2",
-              borderRadius: "16px",
-            }}
-          >
-            <span style={{ color: "#846E21" }}>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </span>
-            <p
-              style={{
-                margin: "16px 0 0",
-                fontSize: "18px",
-                fontWeight: "700",
-              }}
-            >
-              Direct communication
-            </p>
-            <p
-              style={{
-                margin: "8px 0 0",
-                fontSize: "15px",
-                lineHeight: "1.6",
-                color: "#3E4C66",
-              }}
-            >
-              Work directly with the people building your product.
-            </p>
-          </div>
-        </div>
-        <div style={{ marginTop: "28px" }}>
-          <Link
-            href={routes.about}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              minHeight: "44px",
-              fontSize: "16px",
-              fontWeight: "600",
-              color: "#846E21",
-              textDecoration: "none",
-            }}
-          >
-            More about FlyConnect Tech
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </Link>
         </div>
       </div>
     </section>
