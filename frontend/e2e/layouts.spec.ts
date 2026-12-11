@@ -365,6 +365,18 @@ test.describe("components page (development only)", () => {
     await expect(
       page.getByRole("status").filter({ hasText: "Settings saved" }),
     ).toBeVisible();
+
+    // It never blocks the page below: a click on the card reaches what is
+    // under it (a message once covered "Close request"). Its × still closes it.
+    const card = await shown.boundingBox();
+    const hit = await page.evaluate(
+      ([x, y]) =>
+        document.elementFromPoint(x, y)?.closest('[data-slot="toast"]') ?? null,
+      [card!.x + card!.width / 2, card!.y + card!.height / 2],
+    );
+    expect(hit).toBeNull();
+    await shown.getByRole("button", { name: "Close" }).click();
+    await expect(shown).toBeHidden();
   });
 
   test("tabs and chips work with the keyboard", async ({ page }) => {

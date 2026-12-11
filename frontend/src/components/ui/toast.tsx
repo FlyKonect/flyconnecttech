@@ -25,9 +25,10 @@ import { cn } from "@/lib/utils";
  *
  * Each is a white card with its icon, a title, the message, a close
  * button and a line that runs down the time left (it waits while the
- * mouse is over it). They slide in, can be swiped away to the right, and
- * stack (up to three, newest on top); the same message again replaces its
- * copy. Screen readers read them; errors at once.
+ * close button has focus). Clicks pass through the card to the page below,
+ * so it never covers a button. They slide in, stack (up to three, newest
+ * on top); the same message again replaces its copy. Screen readers read
+ * them; errors at once.
  */
 
 export type ToastTone = "success" | "error" | "info";
@@ -109,13 +110,19 @@ function ToasterProvider({ children }: { children: React.ReactNode }) {
         ))}
         <ToastPrimitive.Viewport
           label="Messages"
-          className="fixed top-[84px] right-5 z-[90] m-0 flex w-[380px] max-w-[calc(100vw-24px)] list-none flex-col-reverse gap-2.5 p-0 outline-none max-app:top-3 max-app:right-3 max-app:left-3 max-app:w-auto"
+          className="pointer-events-none fixed top-[84px] right-5 z-[90] m-0 flex w-[380px] max-w-[calc(100vw-24px)] list-none flex-col-reverse gap-2.5 p-0 outline-none max-app:top-3 max-app:right-3 max-app:left-3 max-app:w-auto"
         />
       </ToastPrimitive.Provider>
     </ToastContext>
   );
 }
 
+/**
+ * Clicks go through the card to the page below (only the close button takes
+ * them): a message at the top right must never cover a button the person
+ * is about to press, such as "Close request" on a request page. A pointer
+ * over the card would also have paused its timer, keeping it there.
+ */
 function ToastCard({ item, onClose }: { item: Item; onClose: () => void }) {
   const tone = TONES[item.tone];
   const Icon = tone.icon;
@@ -130,7 +137,7 @@ function ToastCard({ item, onClose }: { item: Item; onClose: () => void }) {
         if (!open) onClose();
       }}
       className={cn(
-        "group relative flex w-full items-start gap-3 overflow-hidden rounded-[16px] border border-line-2 bg-white py-3.5 pr-11 pl-3.5 text-navy shadow-[0_22px_48px_-16px_rgba(2,26,84,0.35),0_4px_10px_-4px_rgba(2,26,84,0.12)]",
+        "group pointer-events-none relative flex w-full items-start gap-3 overflow-hidden rounded-[16px] border border-line-2 bg-white py-3.5 pr-11 pl-3.5 text-navy shadow-[0_22px_48px_-16px_rgba(2,26,84,0.35),0_4px_10px_-4px_rgba(2,26,84,0.12)]",
         "data-[state=open]:animate-in data-[state=open]:duration-200 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-right-8",
         "data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-right-8",
         "data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:animate-out data-[swipe=end]:slide-out-to-right-full data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)",
@@ -156,14 +163,14 @@ function ToastCard({ item, onClose }: { item: Item; onClose: () => void }) {
       </div>
       <ToastPrimitive.Close
         aria-label="Close"
-        className="absolute top-2.5 right-2.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-soft hover:text-navy"
+        className="pointer-events-auto absolute top-2.5 right-2.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-soft hover:text-navy"
       >
         <X aria-hidden="true" className="size-4" />
       </ToastPrimitive.Close>
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-0 bottom-0 h-[3px] origin-left group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:hidden",
+          "absolute inset-x-0 bottom-0 h-[3px] origin-left group-focus-within:[animation-play-state:paused] motion-reduce:hidden",
           tone.timer,
         )}
         style={{
