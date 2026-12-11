@@ -26,7 +26,11 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 3,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: [["list"], ["html", { open: "never" }]],
+  // On GitHub, "github" also puts each failed test and its error on the
+  // run's Summary page, so a failure can be read without opening the log.
+  reporter: process.env.CI
+    ? [["github"], ["list"], ["html", { open: "never" }]]
+    : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: external ?? e2e.siteUrl,
     trace: "on-first-retry",
