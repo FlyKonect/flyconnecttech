@@ -69,9 +69,11 @@ test("admin: assign, reply and an internal note the customer never sees", async 
     .getByRole("button", { name: /Test developer/ })
     .first()
     .click();
-  await expect(page.getByRole("status")).toContainText(
-    `${code} assigned to Test developer`,
-  );
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: `${code} assigned to Test developer` }),
+  ).toBeVisible();
   await expect(page.getByText("Assigned: Test developer")).toBeVisible();
   const conversation = page.getByRole("region", {
     name: "Conversation & internal notes",
@@ -97,9 +99,9 @@ test("admin: assign, reply and an internal note the customer never sees", async 
     ]),
   });
   await page.getByRole("button", { name: "Send to customer" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "Reply sent to the customer",
-  );
+  await expect(
+    page.getByRole("status").filter({ hasText: "Reply sent to the customer" }),
+  ).toBeVisible();
   const email = await waitForEmail(client.email, /replied to/);
   expect(email.subject).toBe(`Test admin replied to ${code}`);
 
@@ -184,9 +186,9 @@ test("developer: only their own requests, their limits, and resolve", async ({
     dialog.getByLabel("Resolution summary for the customer"),
   ).toHaveValue(/The fix is live/);
   await dialog.getByRole("button", { name: "Mark as resolved" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    `${mine} marked as resolved`,
-  );
+  await expect(
+    page.getByRole("status").filter({ hasText: `${mine} marked as resolved` }),
+  ).toBeVisible();
   const email = await waitForEmail(client.email, /Please confirm the fix/);
   expect(email.subject).toBe(`${mine} was resolved. Please confirm the fix.`);
 
@@ -200,9 +202,11 @@ test("developer: only their own requests, their limits, and resolve", async ({
     .getByRole("dialog", { name: "Confirm it's fixed" })
     .getByRole("button", { name: "Confirm it's fixed" })
     .click();
-  await expect(customerPage.getByRole("status")).toContainText(
-    `${mine} is now Closed`,
-  );
+  await expect(
+    customerPage
+      .getByRole("status")
+      .filter({ hasText: `${mine} is now Closed` }),
+  ).toBeVisible();
   await customerPage.context().close();
 });
 
@@ -234,9 +238,11 @@ test("manager: assign from the dashboard", async ({ page }) => {
     .getByRole("button", { name: /Test developer/ })
     .first()
     .click();
-  await expect(page.getByRole("status")).toContainText(
-    `${code} assigned to Test developer`,
-  );
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: `${code} assigned to Test developer` }),
+  ).toBeVisible();
   await expect(list).not.toContainText("Checkout is down");
 });
 
@@ -263,7 +269,9 @@ test("manager: Edit details corrects the title and type, with a line in the conv
   await dialog.getByLabel("Title *").fill("Payment page slow");
   await choose(dialog.getByLabel("Request type"), "BUG_REPORT");
   await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status")).toContainText(`${code} saved`);
+  await expect(
+    page.getByRole("status").filter({ hasText: `${code} saved` }),
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Payment page slow/ }),
   ).toBeVisible();
